@@ -16,7 +16,10 @@ def _connect():
         import psycopg
 
         return psycopg.connect(url), "%s"
-    return sqlite3.connect(os.getenv("SQLITE_PATH", Path(__file__).parent.parent / "scopeline.db")), "?"
+    default_db = Path("/tmp/scopeline.db") if os.getenv("VERCEL") else (Path(__file__).resolve().parent.parent / "scopeline.db")
+    db_path = Path(os.getenv("SQLITE_PATH", default_db))
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(db_path), "?"
 
 
 def _run(sql, params=(), fetch=False):
