@@ -186,4 +186,9 @@ def verify(fingerprint: str, request: Request):
 
 
 # the built website (made by "npm run build" inside the frontend folder)
-app.mount("/", StaticFiles(directory=ROOT / "backend" / "static", html=True), name="site")
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+if STATIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="site")
